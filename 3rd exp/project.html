@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 350px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2a5298;
+        }
+
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f0f4ff;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #1e3c72;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            color: #1e3c72;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Currency Converter</h1>
+        
+        <!-- Amount Input -->
+        <div class="form-group">
+            <label for="amount">Enter Amount:</label>
+            <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01">
+        </div>
+
+        <!-- From Currency Dropdown -->
+        <div class="form-group">
+            <label for="fromCurrency">From Currency:</label>
+            <select id="fromCurrency">
+                <option value="USD">USD - US Dollar</option>
+                <option value="EUR">EUR - Euro</option>
+                <option value="INR">INR - Indian Rupee</option>
+                <option value="GBP">GBP - British Pound</option>
+                <option value="JPY">JPY - Japanese Yen</option>
+            </select>
+        </div>
+
+        <!-- To Currency Dropdown -->
+        <div class="form-group">
+            <label for="toCurrency">To Currency:</label>
+            <select id="toCurrency">
+                <option value="INR">INR - Indian Rupee</option>
+                <option value="USD">USD - US Dollar</option>
+                <option value="EUR">EUR - Euro</option>
+                <option value="GBP">GBP - British Pound</option>
+                <option value="JPY">JPY - Japanese Yen</option>
+            </select>
+        </div>
+
+        <!-- Convert Button -->
+        <button id="convertBtn">CONVERT</button>
+
+        <!-- Result Area -->
+        <div class="result" id="result">
+            <div class="result-label">Converted Value:</div>
+            <div class="result-value" id="resultValue">--</div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error" id="error"></div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const amountInput = document.getElementById('amount');
+        const fromCurrency = document.getElementById('fromCurrency');
+        const toCurrency = document.getElementById('toCurrency');
+        const convertBtn = document.getElementById('convertBtn');
+        const resultValue = document.getElementById('resultValue');
+        const errorDiv = document.getElementById('error');
+
+        // API URL
+        const API_URL = 'https://api.exchangerate-api.com/v4/latest/';
+
+        // Currency Symbols
+        function getSymbol(currency) {
+            const symbols = {
+                'USD': '$',
+                'EUR': '€',
+                'INR': '₹',
+                'GBP': '£',
+                'JPY': '¥'
+            };
+            return symbols[currency] || currency;
+        }
+
+        // Fetch exchange rate using Fetch API
+        async function getExchangeRate(from, to) {
+            try {
+                const response = await fetch(`${API_URL}${from}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch');
+                }
+
+                const data = await response.json();
+                return data.rates[to];
+            } catch (error) {
+                console.error('Error:', error);
+                return null;
+            }
+        }
+
+        // Convert Currency
+        async function convertCurrency() {
+            // Clear previous error
+            errorDiv.style.display = 'none';
+
+            const amount = parseFloat(amountInput.value);
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            // Validation
+            if (amount === '' || amount === null || isNaN(amount) || amount < 0) {
+                errorDiv.textContent = 'Please enter a valid amount';
+                errorDiv.style.display = 'block';
+                resultValue.textContent = '--';
+                return;
+            }
+
+            // Same currency
+            if (from === to) {
+                resultValue.textContent = getSymbol(to) + ' ' + amount.toFixed(2);
+                return;
+            }
+
+            // Fetch and convert
+            const rate = await getExchangeRate(from, to);
+            
+            if (rate !== null) {
+                const converted = (amount * rate).toFixed(2);
+                resultValue.textContent = getSymbol(to) + ' ' + converted;
+            } else {
+                errorDiv.textContent = 'Error fetching rate. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Event Listener for Convert Button
+        convertBtn.addEventListener('click', convertCurrency);
+
+        // Allow Enter key to trigger conversion
+        amountInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convertCurrency();
+            }
+        });
+    </script>
+</body
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic HTML Lab</title>
+    <!-- Use a modern Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Modern Design System - Variables */
+        :root {
+            --bg-grad: linear-gradient(135deg, #0e1013, #15181e);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent: #ff477e;
+            --accent-glow: rgba(255, 71, 126, 0.4);
+            --text-main: #f0f0f0;
+            --text-mute: #a0a0a0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-grad);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* 1. Header */
+        header {
+            padding: 2rem;
+            text-align: center;
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff477e, #ff8a00, #ff477e);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 5s linear infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* 2. Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            padding: 0.5rem 1rem;
+            transition: color 0.3s ease;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background-color: var(--accent);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        nav a:hover::after {
+            width: 80%;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* 3. Main Content */
+        main {
+            flex: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Section */
+        section {
+            margin-bottom: 4rem;
+        }
+
+        section h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        section h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            height: 3px;
+            width: 40px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Article (Blog post layout) */
+        article {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        article:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 15px var(--accent-glow);
+            border-color: rgba(255, 71, 126, 0.3);
+        }
+
+        article header {
+            /* Resetting the sticky header styles from main header */
+            position: static;
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+            backdrop-filter: none;
+        }
+
+        article h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        article .meta {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        article p {
+            color: var(--text-mute);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        article a.read-more {
+            display: inline-flex;
+            align-items: center;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.5rem 1.2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        article a.read-more:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+            transform: translateX(5px);
+        }
+
+        /* 4. Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.4);
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-mute);
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+
+        footer span {
+            color: var(--accent);
+        }
+
+        /* 5. Box Model Demo */
+        .box-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px dashed var(--glass-border);
+        }
+
+        .box {
+            width: 200px;
+            padding: 20px;
+            border: 5px solid var(--accent);
+            background-color: var(--glass-bg);
+            color: #fff;
+            text-align: center;
+            box-sizing: content-box; /* True 200px content width */
+        }
+
+        .box-1 {
+            margin: 30px;
+        }
+
+        .box-2 {
+            /* Different margins to show spacing */
+            margin: 10px 60px;
+            border-color: #ff8a00;
+        }
+
+        /* 6. Flexbox: Horizontal Menu */
+        .flex-menu {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 0 0 2rem 0;
+            list-style: none;
+        }
+        
+        .flex-menu li a {
+            color: #fff;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .flex-menu li a:hover {
+            background: var(--accent);
+        }
+
+        /* Flexbox: Align three boxes Center Horizontally & Vertically */
+        .flex-center-container {
+            display: flex;
+            justify-content: center; /* Center horizontally */
+            align-items: center;     /* Center vertically */
+            height: 300px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px dashed var(--glass-border);
+            border-radius: 12px;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .flex-box {
+            width: 80px;
+            height: 80px;
+            background-color: var(--accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.5);
+            color: #fff;
+        }
+
+        .flex-box-2 { background-color: #ff8a00; }
+        .flex-box-3 { background-color: #00d2ff; }
+
+        /* Flexbox: Sidebar + Content Layout */
+        .flex-layout {
+            display: flex;
+            gap: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px dashed var(--glass-border);
+        }
+
+        .flex-sidebar {
+            flex: 0 0 250px; /* fixed width sidebar */
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .flex-sidebar h4 { margin-top: 0; color: var(--accent); }
+
+        .flex-content-area {
+            flex: 1; /* take remaining space */
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .flex-content-area h4 { margin-top: 0; color: var(--accent); }
+
+        /* 7. Section D: Responsive Layout */
+        .responsive-grid-layout {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 columns on desktop */
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .responsive-grid-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed var(--glass-border);
+            padding: 2rem;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* General Responsive Design Adjustments */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2rem; }
+            main { padding: 2rem 1rem; }
+            nav { flex-wrap: wrap; }
+            .flex-menu { flex-wrap: wrap; }
+            .flex-layout { flex-direction: column; }
+            .flex-sidebar { flex: none; }
+        }
+
+        /* Lab Requirement 8: Change background color < 600px */
+        @media (max-width: 600px) {
+            body {
+                /* Changed to a dark indigo for demonstration */
+                background: #1e113a; 
+            }
+            
+            /* Lab Requirement 9: 1 column on mobile */
+            .responsive-grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. HEADER TAG -->
+    <header>
+        <h1>Semantic Web Lab</h1>
+    </header>
+
+    <!-- 2. NAV TAG -->
+    <nav>
+        <a href="#lab">Lab Task</a>
+        <a href="#blog">Blog Examples</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <!-- 3. MAIN TAG -->
+    <main>
+        <!-- SECTION TAG -->
+        <section id="lab">
+            <h2>Lab Requirements</h2>
+            <p>This page uses <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, and <code>&lt;footer&gt;</code> natively to structure the document. It also implements a responsive blog layout below.</p>
+        </section>
+
+        <!-- SECTION TAG for Blog Layout -->
+        <section id="blog">
+            <h2>Latest Insights</h2>
+            
+            <div class="blog-grid">
+                <!-- ARTICLE TAG for individual blog post -->
+                <article>
+                    <header>
+                        <h3>The Power of Semantic HTML</h3>
+                        <div class="meta">Published April 15, 2026</div>
+                    </header>
+                    <p>Learn why semantic elements like article, section, and nav improve accessibility, SEO, and structural clarity in modern web development.</p>
+                    <a href="#" class="read-more">Read Full Post →</a>
+                </article>
+
+                <!-- ARTICLE TAG for individual blog post -->
+                <article>
+                    <header>
+                        <h3>Modern Glassmorphism UI</h3>
+                        <div class="meta">Published April 14, 2026</div>
+                    </header>
+                    <p>Exploring how CSS dropshadows, blurs, and rgba backgrounds can create stunning glass constraints for immersive user experiences.</p>
+                    <a href="#" class="read-more">Read Full Post →</a>
+                </article>
+                
+                <!-- ARTICLE TAG for individual blog post -->
+                <article>
+                    <header>
+                        <h3>Responsive Grids in 2026</h3>
+                        <div class="meta">Published April 13, 2026</div>
+                    </header>
+                    <p>How the CSS Grid layout makes designing fluid auto-fit columns easier than ever without writing complex media queries.</p>
+                    <a href="#" class="read-more">Read Full Post →</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION TAG for Box Model -->
+        <section id="box-model">
+            <h2>Section B: Box Model</h2>
+            <p>This demonstrates the CSS Box Model with different margins.</p>
+            
+            <div class="box-container">
+                <div class="box box-1">
+                    <strong>Box 1</strong><br>
+                    <br>Width: 200px
+                    <br>Padding: 20px
+                    <br>Border: 5px
+                    <br>Margin: 30px
+                </div>
+                
+                <div class="box box-2">
+                    <strong>Box 2</strong><br>
+                    <br>Width: 200px
+                    <br>Padding: 20px
+                    <br>Border: 5px
+                    <br>Margin: 10px 60px
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION TAG for Flexbox -->
+        <section id="flexbox-lab">
+            <h2>Section C: Flexbox</h2>
+            
+            <!-- 1. Horizontal Menu -->
+            <h3>1. Horizontal Menu using Flexbox</h3>
+            <ul class="flex-menu">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Categories</a></li>
+                <li><a href="#">Resources</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+
+            <!-- 2. Center 3 boxes -->
+            <h3>2. Center Three Boxes (Horizontally & Vertically)</h3>
+            <div class="flex-center-container">
+                <div class="flex-box">1</div>
+                <div class="flex-box flex-box-2">2</div>
+                <div class="flex-box flex-box-3">3</div>
+            </div>
+
+            <!-- 3. Sidebar + Content Layout -->
+            <h3>3. Layout: Sidebar (Left) & Content (Right)</h3>
+            <div class="flex-layout">
+                <aside class="flex-sidebar">
+                    <h4>Navigation</h4>
+                    <p>Dashboard</p>
+                    <p>Settings</p>
+                    <p>Profile</p>
+                </aside>
+                <div class="flex-content-area">
+                    <h4>Main Content</h4>
+                    <p>This layout is built using a simple Flexbox wrapper. The sidebar uses <code>flex: 0 0 250px;</code> to maintain a rigid width, and the content area uses <code>flex: 1;</code> to comfortably span the rest of the available horizontal space, seamlessly adapting to screen sizes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION TAG for Responsive Design -->
+        <section id="responsive-lab">
+            <h2>Section D: Responsive Design</h2>
+            
+            <!-- Requirement 8 Note -->
+            <div style="background: rgba(255,71,126,0.1); border-left: 4px solid var(--accent); padding: 1rem; margin-bottom: 2rem; border-radius: 4px;">
+                <strong>Requirement 8 Note:</strong> If you resize your browser window width to be less than <code>600px</code>, the entire page's background color will dynamically change to dark indigo!
+            </div>
+            
+            <!-- Requirement 9 -->
+            <h3>Requirement 9: Responsive Grid Layout</h3>
+            <p>This layout displays directly in 3 columns on desktop. Reduce screen width below 600px to see it stack into 1 column.</p>
+            <div class="responsive-grid-layout">
+                <div class="responsive-grid-item">Column 1</div>
+                <div class="responsive-grid-item">Column 2</div>
+                <div class="responsive-grid-item">Column 3</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 4. FOOTER TAG -->
+    <footer>
+        <p>Designed for Section A: Basic Understanding using <span>Semantic Tags</span>.</p>
+    </footer>
+
+</body>
+</html>

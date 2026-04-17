@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assignment</title>
+</head>
+<body>
+
+<h2>JavaScript Functions Demo</h2>
+
+<p id="output"></p>
+
+<script>
+    // 1. Arrow function for cube
+    const cube = (num) => num ** 3;
+
+    // 2. Higher-order function
+    const operate = (num, func) => {
+        return func(num);
+    };
+
+    // 3. Closure counter
+    function createCounter() {
+        let count = 0;
+        return function () {
+            count++;
+            return count;
+        };
+    }
+
+    const counter = createCounter();
+
+    // Display results
+    let result = "";
+    result += "Cube of 3: " + cube(3) + "<br>";
+    result += "Operate (cube of 4): " + operate(4, cube) + "<br>";
+    result += "Counter: " + counter() + "<br>";
+    result += "Counter: " + counter() + "<br>";
+
+    document.getElementById("output").innerHTML = result;
+</script>
+
+</body>
+</html>

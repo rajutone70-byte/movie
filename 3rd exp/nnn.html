@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent to Child Function Passing</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Child component with button that calls the passed function
+        function ChildComponent(props) {
+            return (
+                <div>
+                    <button onClick={props.showMessage}>Click Me</button>
+                </div>
+            );
+        }
+
+        // Parent component that passes the function to child
+        function ParentComponent() {
+            const handleClick = () => {
+                alert("Hello from Parent");
+            };
+
+            return (
+                <div>
+                    <h2>Parent Component</h2>
+                    <ChildComponent showMessage={handleClick} />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ParentComponent />);
+    </script>
+</body>
+</html>

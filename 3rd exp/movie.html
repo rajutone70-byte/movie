@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Search Application</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #e94560;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            padding: 15px 20px;
+            font-size: 1rem;
+            border: 2px solid #e94560;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            width: 300px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: #888;
+        }
+
+        .search-input:focus {
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            border: 2px solid #0f3460;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:hover {
+            border-color: #e94560;
+        }
+
+        .filter-select option {
+            background: #1a1a2e;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .movie-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(233, 69, 96, 0.2);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(233, 69, 96, 0.2);
+            border-color: #e94560;
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-title {
+            color: #fff;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .movie-meta span {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .movie-rating {
+            display: inline-block;
+            background: #e94560;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .movie-genre {
+            color: #e94560;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .genre-tag {
+            background: rgba(233, 69, 96, 0.2);
+            padding: 4px 10px;
+            border-radius: 15px;
+        }
+
+        .movie-description {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0a0a0;
+        }
+
+        .no-results h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #e94560;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #e94560;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(233, 69, 96, 0.3);
+            border-top: 4px solid #e94560;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .add-movie-btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .add-movie-btn:hover {
+            background: #d63d56;
+            transform: scale(1.05);
+        }
+
+        /* Buy One Get One Free Offer Banner */
+        .offer-banner {
+            background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .offer-banner h2 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .offer-banner p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+        }
+
+        .offer-tag {
+            display: inline-block;
+            background: #fff;
+            color: #e94560;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid #e94560;
+        }
+
+        .modal h2 {
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #a0a0a0;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #0f3460;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: #e94560;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #d63d56;
+        }
+
+        .cancel-btn {
+            flex: 1;
+            background: transparent;
+            color: #a0a0a0;
+            border: 2px solid #a0a0a0;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            border-color: #e94560;
+            color: #e94560;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Sample movie data with real movie posters
+        const initialMovies = [
+            { id: 1, title: "Inception", year: 2010, rating: 8.8, genre: ["Sci-Fi", "Action"], description: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.", poster: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Ber.jpg" },
+            { id: 2, title: "The Dark Knight", year: 2008, rating: 9.0, genre: ["Action", "Drama"], description: "When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.", poster: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" },
+            { id: 3, title: "Interstellar", year: 2014, rating: 8.6, genre: ["Sci-Fi", "Adventure"], description: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg" },
+            { id: 4, title: "Pulp Fiction", year: 1994, rating: 8.9, genre: ["Crime", "Drama"], description: "The lives of two mob hitmen, a boxer, a gangster and his wife, and a pair of diner bandits intertwine in four tales of violence and redemption.", poster: "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg" },
+            { id: 5, title: "The Shawshank Redemption", year: 1994, rating: 9.3, genre: ["Drama"], description: "Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.", poster: "https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg" },
+            { id: 6, title: "Forrest Gump", year: 1994, rating: 8.8, genre: ["Drama", "Romance"], description: "The presidencies of Kennedy and Johnson, the events of Vietnam, Watergate and other historical events unfold from the perspective of an Alabama man with an IQ of 75.", poster: "https://image.tmdb.org/t/p/w500/saHP97rTPS5eLmrLQEcANmKrsFl.jpg" },
+            { id: 7, title: "The Matrix", year: 1999, rating: 8.7, genre: ["Sci-Fi", "Action"], description: "A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.", poster: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg" },
+            { id: 8, title: "Fight Club", year: 1999, rating: 8.8, genre: ["Drama"], description: "An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into much more.", poster: "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" },
+            { id: 9, title: "Parasite", year: 2019, rating: 8.5, genre: ["Thriller", "Drama"], description: "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.", poster: "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg" },
+            { id: 10, title: "Avengers: Endgame", year: 2019, rating: 8.4, genre: ["Action", "Sci-Fi"], description: "After the devastating events of Infinity War, the universe is in ruins. With the help of remaining allies, the Avengers assemble once more.", poster: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg" },
+            { id: 11, title: "Joker", year: 2019, rating: 8.4, genre: ["Drama", "Thriller"], description: "In Gotham City, mentally troubled comedian Arthur Fleck is disregarded and mistreated by society. He then embarks on a downward spiral of revolution and bloody crime.", poster: "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FOte8POy.jpg" },
+            { id: 12, title: "Spirited Away", year: 2001, rating: 8.6, genre: ["Animation", "Fantasy"], description: "During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.", poster: "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg" },
+            { id: 13, title: "Unlogical Thinkers", year: 2024, rating: 9.5, genre: ["Drama", "Thriller"], description: "A group of brilliant minds challenge conventional thinking, unraveling a conspiracy that changes their understanding of reality itself.", poster: "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=500&h=750&fit=crop" }
+        ];
+
+        // MovieItem Component - displays individual movie (props: movie, onDelete)
+        function MovieItem({ movie, onDelete }) {
+            return (
+                <div className="movie-card">
+                    <img className="movie-poster" src={movie.poster} alt={movie.title} />
+                    <div className="movie-info">
+                        <h3 className="movie-title">{movie.title}</h3>
+                        <div className="movie-meta">
+                            <span>📅 {movie.year}</span>
+                            <span className="movie-rating">⭐ {movie.rating}</span>
+                        </div>
+                        <div className="movie-genre">
+                            {movie.genre.map((g, index) => (
+                                <span key={index} className="genre-tag">{g}</span>
+                            ))}
+                        </div>
+                        <p className="movie-description">{movie.description}</p>
+                        <button 
+                            onClick={() => onDelete(movie.id)}
+                            style={{
+                                marginTop: '15px',
+                                padding: '8px 16px',
+                                background: 'rgba(233, 69, 96, 0.3)',
+                                border: '1px solid #e94560',
+                                borderRadius: '20px',
+                                color: '#e94560',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // MovieList Component - displays list of movies (props: movies, onDelete)
+        function MovieList({ movies, onDelete }) {
+            if (movies.length === 0) {
+                return (
+                    <div className="no-results">
+                        <h2>No results found</h2>
+                        <p>Try adjusting your search or filters</p>
+                    </div>
+                );
+            }
+            
+            return (
+                <div className="movies-grid">
+                    {movies.map(movie => (
+                        <MovieItem 
+                            key={movie.id} 
+                            movie={movie}
+                            onDelete={onDelete}
+                        />
+                    ))}
+                </div>
+            );
+        }
+
+        // SearchBar Component - search and filter controls (props: searchTerm, onSearchChange, etc.)
+        function SearchBar({ 
+            searchTerm, 
+            onSearchChange,
+            selectedGenre,
+            onGenreChange,
+            allGenres,
+            sortBy,
+            onSortChange,
+            sortOrder,
+            onSortOrderChange,
+            yearFilter,
+            onYearFilterChange
+        }) {
+            return (
+                <>
+                    <div className="search-container">
+                        <input
+                            type="text"
+                            className="search-input"
+                            placeholder="Search movies..."
+                            value={searchTerm}
+                            onChange={(e) => onSearchChange(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="filter-container">
+                        <select 
+                            className="filter-select"
+                            value={selectedGenre}
+                            onChange={(e) => onGenreChange(e.target.value)}
+                        >
+                            {allGenres.map(genre => (
+                                <option key={genre} value={genre}>{genre}</option>
+                            ))}
+                        </select>
+
+                        <select 
+                            className="filter-select"
+                            value={sortBy}
+                            onChange={(e) => onSortChange(e.target.value)}
+                        >
+                            <option value="rating">Sort by Rating</option>
+                            <option value="year">Sort by Year</option>
+                            <option value="title">Sort by Title</option>
+                        </select>
+
+                        <select 
+                            className="filter-select"
+                            value={sortOrder}
+                            onChange={(e) => onSortOrderChange(e.target.value)}
+                        >
+                            <option value="desc">Descending</option>
+                            <option value="asc">Ascending</option>
+                        </select>
+
+                        <select 
+                            className="filter-select"
+                            value={yearFilter}
+                            onChange={(e) => onYearFilterChange(e.target.value)}
+                        >
+                            <option value="All">All Years</option>
+                            <option value="2020">After 2020</option>
+                            <option value="2010">After 2010</option>
+                            <option value="2000">After 2000</option>
+                            <option value="1990">After 1990</option>
+                        </select>
+                    </div>
+                </>
+            );
+        }
+
+        // Add Movie Modal Component - demonstrates conditional rendering
+        function AddMovieModal({ isOpen, onClose, onAdd }) {
+            const [formData, setFormData] = useState({
+                title: '',
+                year: '',
+                rating: '',
+                genre: '',
+                description: '',
+                poster: 'https://via.placeholder.com/500x750/1a1a2e/e94560?text=Movie+Poster'
+            });
+
+            if (!isOpen) return null;
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAdd({
+                    ...formData,
+                    id: Date.now(),
+                    rating: parseFloat(formData.rating),
+                    year: parseInt(formData.year),
+                    genre: formData.genre.split(',').map(g => g.trim())
+                });
+                setFormData({
+                    title: '',
+                    year: '',
+                    rating: '',
+                    genre: '',
+                    description: '',
+                    poster: 'https://via.placeholder.com/500x750/1a1a2e/e94560?text=Movie+Poster'
+                });
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={e => e.stopPropagation()}>
+                        <h2>Add New Movie</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label>Title</label>
+                                <input 
+                                    type="text" 
+                                    value={formData.title}
+                                    onChange={e => setFormData({...formData, title: e.target.value})}
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Year</label>
+                                <input 
+                                    type="number" 
+                                    value={formData.year}
+                                    onChange={e => setFormData({...formData, year: e.target.value})}
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Rating (0-10)</label>
+                                <input 
+                                    type="number" 
+                                    step="0.1"
+                                    min="0"
+                                    max="10"
+                                    value={formData.rating}
+                                    onChange={e => setFormData({...formData, rating: e.target.value})}
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Genre (comma separated)</label>
+                                <input 
+                                    type="text" 
+                                    value={formData.genre}
+                                    onChange={e => setFormData({...formData, genre: e.target.value})}
+                                    placeholder="Action, Drama, Sci-Fi"
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Description</label>
+                                <textarea 
+                                    value={formData.description}
+                                    onChange={e => setFormData({...formData, description: e.target.value})}
+                                    required
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Poster URL</label>
+                                <input 
+                                    type="text" 
+                                    value={formData.poster}
+                                    onChange={e => setFormData({...formData, poster: e.target.value})}
+                                    placeholder="https://example.com/poster.jpg"
+                                />
+                            </div>
+                            <div className="modal-buttons">
+                                <button type="submit" className="submit-btn">Add Movie</button>
+                                <button type="button" className="cancel-btn" onClick={onClose}>Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component - demonstrates state management
+        function App() {
+            // State management
+            const [movies, setMovies] = useState(initialMovies);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedGenre, setSelectedGenre] = useState('All');
+            const [sortBy, setSortBy] = useState('rating');
+            const [sortOrder, setSortOrder] = useState('desc');
+            const [yearFilter, setYearFilter] = useState('All');
+            const [isModalOpen, setIsModalOpen] = useState(false);
+            const [isLoading, setIsLoading] = useState(false);
+
+            // Get unique genres for filter dropdown
+            const allGenres = useMemo(() => {
+                const genres = new Set();
+                movies.forEach(movie => {
+                    movie.genre.forEach(g => genres.add(g));
+                });
+                return ['All', ...Array.from(genres).sort()];
+            }, [movies]);
+
+            // Filter and sort movies - demonstrates filtering and sorting
+            const filteredAndSortedMovies = useMemo(() => {
+                let result = [...movies];
+
+                // Filter by search term (title only - case-insensitive)
+                if (searchTerm) {
+                    result = result.filter(movie =>
+                        movie.title.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                }
+
+                // Filter by genre
+                if (selectedGenre !== 'All') {
+                    result = result.filter(movie =>
+                        movie.genre.includes(selectedGenre)
+                    );
+                }
+
+                // Filter by year (movies released after specific year)
+                if (yearFilter !== 'All') {
+                    result = result.filter(movie =>
+                        movie.year >= parseInt(yearFilter)
+                    );
+                }
+
+                // Sort movies
+                result.sort((a, b) => {
+                    let comparison = 0;
+                    if (sortBy === 'title') {
+                        comparison = a.title.localeCompare(b.title);
+                    } else if (sortBy === 'year') {
+                        comparison = a.year - b.year;
+                    } else if (sortBy === 'rating') {
+                        comparison = a.rating - b.rating;
+                    }
+                    return sortOrder === 'asc' ? comparison : -comparison;
+                });
+
+                return result;
+            }, [movies, searchTerm, selectedGenre, sortBy, sortOrder, yearFilter]);
+
+            // Add movie handler
+            const handleAddMovie = (newMovie) => {
+                setMovies([...movies, newMovie]);
+                setIsModalOpen(false);
+            };
+
+            // Delete movie handler
+            const handleDeleteMovie = (id) => {
+                setMovies(movies.filter(movie => movie.id !== id));
+            };
+
+            // Simulate loading
+            useEffect(() => {
+                setIsLoading(true);
+                const timer = setTimeout(() => setIsLoading(false), 500);
+                return () => clearTimeout(timer);
+            }, [searchTerm, selectedGenre, sortBy, sortOrder]);
+
+            return (
+                <div className="container">
+                    <header className="header">
+                        <h1>🎬 Movie Search</h1>
+                        <p>Find your favorite movies</p>
+                    </header>
+
+                    {/* Buy One Get One Free Offer Banner */}
+                    <div className="offer-banner">
+                        <h2>🎉 Buy One Get One Free!</h2>
+                        <p>Get 2 movies for the price of 1 - Limited time offer!</p>
+                        <span className="offer-tag">BOGO OFFER</span>
+                    </div>
+
+                    {/* SearchBar Component - passes search/filter handlers as props */}
+                    <SearchBar 
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
+                        selectedGenre={selectedGenre}
+                        onGenreChange={setSelectedGenre}
+                        allGenres={allGenres}
+                        sortBy={sortBy}
+                        onSortChange={setSortBy}
+                        sortOrder={sortOrder}
+                        onSortOrderChange={setSortOrder}
+                        yearFilter={yearFilter}
+                        onYearFilterChange={setYearFilter}
+                    />
+
+                    {/* Stats */}
+                    <div className="stats">
+                        Showing {filteredAndSortedMovies.length} of {movies.length} movies
+                    </div>
+
+                    {/* Add Movie Button */}
+                    <div style={{ textAlign: 'center' }}>
+                        <button 
+                            className="add-movie-btn"
+                            onClick={() => setIsModalOpen(true)}
+                        >
+                            + Add New Movie
+                        </button>
+                    </div>
+
+                    {/* Conditional Rendering - Loading State */}
+                    {isLoading && (
+                        <div className="loading">
+                            <div className="loading-spinner"></div>
+                            <p>Loading movies...</p>
+                        </div>
+                    )}
+
+                    {/* MovieList Component - passes movie data and handlers as props */}
+                    {!isLoading && (
+                        <MovieList 
+                            movies={filteredAndSortedMovies}
+                            onDelete={handleDeleteMovie}
+                        />
+                    )}
+
+                    {/* Add Movie Modal - Conditional Rendering */}
+                    <AddMovieModal 
+                        isOpen={isModalOpen}
+                        onClose={() => setIsModalOpen(false)}
+                        onAdd={handleAddMovie}
+                    />
+                </div>
+            );
+        }
+
+        // Render the App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
